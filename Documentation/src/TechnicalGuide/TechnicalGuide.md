@@ -10,3 +10,4 @@ Topics
 * @subpage liveload_transfer_model
 * @subpage moment_capacity
 * @subpage shear_capacity
+* @subpage structural_analysis_models
