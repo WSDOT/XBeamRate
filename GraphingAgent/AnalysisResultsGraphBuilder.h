@@ -50,7 +50,7 @@ public:
 
    void UpdateGraphDefinitions();
 
-   virtual void CreateViewController(IEAFViewController** ppController) override;
+   virtual std::shared_ptr<IEAFViewController> CreateViewController() override;
    void ExportGraphData(LPCTSTR rstrDefaultFileName);
 
 protected:

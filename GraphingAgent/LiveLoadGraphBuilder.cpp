@@ -119,9 +119,9 @@ std::unique_ptr<WBFL::Graphing::GraphBuilder> CXBRLiveLoadGraphBuilder::Clone() 
    return std::make_unique<CXBRLiveLoadGraphBuilder>(*this);
 }
 
-void CXBRLiveLoadGraphBuilder::CreateViewController(IEAFViewController** ppController)
+std::shared_ptr<IEAFViewController> CXBRLiveLoadGraphBuilder::CreateViewController()
 {
-   *ppController = nullptr;
+   return nullptr;
 }
 
 BOOL CXBRLiveLoadGraphBuilder::CreateGraphController(CWnd* pParent,UINT nID)

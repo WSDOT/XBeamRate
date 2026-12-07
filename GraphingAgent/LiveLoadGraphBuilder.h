@@ -46,7 +46,7 @@ public:
    virtual BOOL CreateGraphController(CWnd* pParent,UINT nID) override;
    virtual void DrawGraphNow(CWnd* pGraphWnd,CDC* pDC) override;
    virtual std::unique_ptr<WBFL::Graphing::GraphBuilder> Clone() const override;
-   virtual void CreateViewController(IEAFViewController** ppController) override;
+   virtual std::shared_ptr<IEAFViewController> CreateViewController() override;
    void ExportGraphData(LPCTSTR rstrDefaultFileName);
 
 protected:

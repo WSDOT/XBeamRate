@@ -111,9 +111,9 @@ std::unique_ptr<WBFL::Graphing::GraphBuilder> CXBRAnalysisResultsGraphBuilder::C
    return std::make_unique<CXBRAnalysisResultsGraphBuilder>(*this);
 }
 
-void CXBRAnalysisResultsGraphBuilder::CreateViewController(IEAFViewController** ppController)
+std::shared_ptr<IEAFViewController> CXBRAnalysisResultsGraphBuilder::CreateViewController()
 {
-   *ppController = nullptr;
+   return nullptr;
 }
 
 const CXBRAnalysisResultsGraphDefinitions& CXBRAnalysisResultsGraphBuilder::GetGraphDefinitions()
