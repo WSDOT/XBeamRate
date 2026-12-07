@@ -27,7 +27,7 @@
 #include <WBFLUnitServer.h>
 #include <EAF\EAFCustomReport.h>
 #include <EAF\PluginAppDocumentationImpl.h>
-#include <EAF\EAFUnits.h>
+#include <WBFLUnitServer\UnitSystemHelpers.h>
 
 /////////////////////////////////////////////////////////////////////////////
 // CXBeamRatePluginApp
@@ -40,7 +40,7 @@ public:
 	CXBeamRatePluginApp()
 	{
       m_bDisplayFavoriteReports = FALSE;
-	  EAFCreateAppUnitSystem(&m_AppUnitSystem);
+	  WBFLCreateAppUnitSystem(&m_AppUnitSystem);
 	}
 
    LPCTSTR GetAppName() const { return _T("XBeamRate"); }

@@ -34,7 +34,7 @@
 #include "XBeamRateView.h"
 #include "XBeamRateChildFrame.h"
 
-#include <EAF\EAFUnits.h>
+#include <WBFLUnitServer\UnitSystemHelpers.h>
 #include <MFCTools\AutoRegistry.h>
 
 #include "XBeamRateCommandLineInfo.h"

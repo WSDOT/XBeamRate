@@ -40,7 +40,7 @@
 #include <XBeamRateCatCom.h>
 
 #include <EAF\EAFMainFrame.h>
-#include <EAF\EAFUnits.h>
+#include <WBFLUnitServer\UnitSystemHelpers.h>
 
 #include <PgsExt\StatusItem.h>
 
@@ -151,7 +151,7 @@ BOOL CXBeamRateDoc::Init()
    // Set up the document unit system
    CComPtr<IAppUnitSystem> appUnitSystem;
    pXBeamRate->GetAppUnitSystem(&appUnitSystem);
-   EAFCreateDocUnitSystem(appUnitSystem,&m_DocUnitSystem);
+   WBFLCreateDocUnitSystem(appUnitSystem,&m_DocUnitSystem);
 
    return TRUE;
 }
