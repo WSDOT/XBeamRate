@@ -204,55 +204,32 @@ HINSTANCE CXBeamRateDoc::GetResourceInstance()
    return AfxGetInstanceHandle();
 }
 
-HRESULT CXBeamRateDoc::LoadTheDocument(IStructuredLoad* pStrLoad)
+WBFL::EAF::Broker::LoadResult CXBeamRateDoc::LoadTheDocument(WBFL::System::IStructuredLoad* pStrLoad)
 {
-   Float64 version;
-   HRESULT hr = pStrLoad->get_Version(&version);
-   if ( FAILED(hr) )
+   std::_tstring strVersion;
+   if ( !pStrLoad->Property(_T("Version"),&strVersion) )
    {
-      return hr;
-   }
-
-   CComVariant var;
-   var.vt = VT_BSTR;
-   hr = pStrLoad->get_Property(_T("Version"),&var);
-   if ( FAILED(hr) )
-   {
-      return hr;
+      throw WBFL::System::XStructuredLoad(WBFL::System::XStructuredLoad::InvalidFileFormat, _T(__FILE__), __LINE__);
    }
 
 #if defined _DEBUG
-   TRACE(_T("Loading data saved with XBeamRate Version %s\n"),CComBSTR(var.bstrVal));
+   TRACE(_T("Loading data saved with XBeamRate Version %s\n"),strVersion.c_str());
 #endif
 
-   hr = CEAFBrokerDocument::LoadTheDocument(pStrLoad);
-   if ( FAILED(hr) )
-   {
-      return hr;
-   }
-
-   return S_OK;
+   // NOTE: as before the native persistence change, a document whose data was modified while
+   // loading (Modified) is not marked as modified
+   auto result = CEAFBrokerDocument::LoadTheDocument(pStrLoad);
+   return result == WBFL::EAF::Broker::LoadResult::Error ? result : WBFL::EAF::Broker::LoadResult::Success;
 }
 
-HRESULT CXBeamRateDoc::WriteTheDocument(IStructuredSave* pStrSave)
+bool CXBeamRateDoc::WriteTheDocument(WBFL::System::IStructuredSave* pStrSave)
 {
    // before the standard broker document persistence, write out the version
    // number of the application that created this document
    CXBeamRateApp* pApp = (CXBeamRateApp*)AfxGetApp();
-   HRESULT hr = pStrSave->put_Property(_T("Version"),CComVariant(pApp->GetVersion(true)));
-   if ( FAILED(hr) )
-   {
-      return hr;
-   }
+   pStrSave->Property(_T("Version"),pApp->GetVersion(true));
 
-   hr = CEAFBrokerDocument::WriteTheDocument(pStrSave);
-   if ( FAILED(hr) )
-   {
-      return hr;
-   }
-
-
-   return S_OK;
+   return CEAFBrokerDocument::WriteTheDocument(pStrSave);
 }
 
 void CXBeamRateDoc::CreateReportView(IndexType rptIdx,BOOL bPrompt)

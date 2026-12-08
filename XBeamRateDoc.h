@@ -92,8 +92,8 @@ public:
 protected:
    CATID GetAgentCategoryID() override;
    HINSTANCE GetResourceInstance() override;
-   HRESULT LoadTheDocument(IStructuredLoad* pStrLoad) override;
-   HRESULT WriteTheDocument(IStructuredSave* pStrSave) override;
+   WBFL::EAF::Broker::LoadResult LoadTheDocument(WBFL::System::IStructuredLoad* pStrLoad) override;
+   bool WriteTheDocument(WBFL::System::IStructuredSave* pStrSave) override;
    void CreateReportView(IndexType rptIdx,BOOL bPrompt) override;
    void CreateGraphView(IndexType graphIdx) override;
 

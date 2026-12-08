@@ -27,7 +27,9 @@
 #include "ProjectAgent.h"
 #include "ProjectAgentImp.h"
 
-#include <WBFLTools\StructuredStorageComAdapter.h>
+#include <WBFLTools\StructuredStorageShim.h>
+#include <System\FileStream.h>
+#include <System\StructuredSaveXml.h>
 
 #include <XBeamRateExt\StatusItem.h>
 
@@ -261,35 +263,45 @@ HRESULT CProjectAgentImp::SavePier(PierIndexType pierIdx,LPCTSTR lpszPathName)
    // replicate the prologue information that IEAFDocument and IBrokerPersist would write into the file.
    // This is a little brittle, but that prologue information is very stable so it isn't likely to change.
 
-   CComPtr<IStructuredSave> pStrSave;
-   HRESULT hr = ::CoCreateInstance(CLSID_StructuredSave, nullptr, CLSCTX_INPROC_SERVER, IID_IStructuredSave, (void**)&pStrSave);
-   ATLASSERT(SUCCEEDED(hr));
+   try
+   {
+      WBFL::System::FileStream file;
+      if ( !file.open(lpszPathName,false) )
+      {
+         ATLASSERT(false);
+         return E_FAIL;
+      }
 
-   hr = pStrSave->Open(lpszPathName);
-   ATLASSERT(SUCCEEDED(hr));
+      WBFL::System::StructuredSaveXml save;
+      save.BeginSave(&file);
 
-   pStrSave->BeginUnit(_T("XBeamRate"),1.0);
+      save.BeginUnit(_T("XBeamRate"),1.0);
 
-   GET_IFACE(IXBRVersionInfo,pVersionInfo);
-   CString strVersion = pVersionInfo->GetVersion(true);
-   pStrSave->put_Property(_T("Version"),CComVariant(strVersion));
+      GET_IFACE(IXBRVersionInfo,pVersionInfo);
+      CString strVersion = pVersionInfo->GetVersion(true);
+      save.Property(_T("Version"),strVersion);
 
-   pStrSave->BeginUnit(_T("Broker"),1.0);
-   pStrSave->BeginUnit(_T("Agent"),1.0);
+      save.BeginUnit(_T("Broker"),1.0);
+      save.BeginUnit(_T("Agent"),1.0);
 
-   LPOLESTR postr;
-   ::StringFromCLSID(CLSID_XBeamRateProjectAgent,&postr);
-   pStrSave->put_Property(_T("CLSID"),CComVariant(postr));
-   ::CoTaskMemFree(postr);
+      LPOLESTR postr;
+      ::StringFromCLSID(CLSID_XBeamRateProjectAgent,&postr);
+      save.Property(_T("CLSID"),postr);
+      ::CoTaskMemFree(postr);
 
-   // Save() takes the native WBFL::System::IStructuredSave interface; wrap the COM pointer this
-   // hand-rolled mini-Broker-save already created, same as WBFL::EAF::Broker::SaveAgentData does.
-   CStructuredSave native_save(pStrSave);
-   Save(&native_save);
+      Save(&save);
 
-   pStrSave->EndUnit(); // Agent
-   pStrSave->EndUnit(); // Broker
-   pStrSave->EndUnit(); // XBeamRate
+      save.EndUnit(); // Agent
+      save.EndUnit(); // Broker
+      save.EndUnit(); // XBeamRate
+
+      save.EndSave();
+   }
+   catch(WBFL::System::XStructuredSave&)
+   {
+      ATLASSERT(false);
+      return E_FAIL;
+   }
 
    return S_OK;
 }
@@ -405,11 +417,9 @@ bool CProjectAgentImp::IntegrateWithUI(bool bIntegrate)
 // IAgentPersist
 bool CProjectAgentImp::Save(WBFL::System::IStructuredSave* pNativeStrSave)
 {
-   // The internal save pipeline below is still COM-typed; unwrap back to the original COM
-   // pointer here until that call graph is migrated too. See WBFLTools\StructuredStorageComAdapter.h.
-   auto* pAdapter = dynamic_cast<CStructuredSave*>(pNativeStrSave);
-   ATLASSERT(pAdapter);
-   ::IStructuredSave* pStrSave = pAdapter->GetComInterface();
+   // The internal save pipeline below is still COM-typed, so use the WBFLTools persistence shim
+   // until that call graph is migrated too.
+   CComPtr<::IStructuredSave> pStrSave = WBFL::Tools::WrapAsCom(pNativeStrSave);
 
    HRESULT hr = S_OK;
 
@@ -823,11 +833,9 @@ bool CProjectAgentImp::Save(WBFL::System::IStructuredSave* pNativeStrSave)
 
 WBFL::EAF::Broker::LoadResult CProjectAgentImp::Load(WBFL::System::IStructuredLoad* pNativeStrLoad)
 {
-   // The internal load pipeline below is still COM-typed; unwrap back to the original COM
-   // pointer here until that call graph is migrated too. See WBFLTools\StructuredStorageComAdapter.h.
-   auto* pAdapter = dynamic_cast<CStructuredLoad*>(pNativeStrLoad);
-   ATLASSERT(pAdapter);
-   ::IStructuredLoad* pStrLoad = pAdapter->GetComInterface();
+   // The internal load pipeline below is still COM-typed, so use the WBFLTools persistence shim
+   // until that call graph is migrated too.
+   CComPtr<::IStructuredLoad> pStrLoad = WBFL::Tools::WrapAsCom(pNativeStrLoad);
 
    USES_CONVERSION;
    CHRException hr;
