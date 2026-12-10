@@ -352,8 +352,8 @@ rptChapter* CDevLengthDetailsChapterBuilder::Build(const std::shared_ptr<const W
                     Float64 endLoc = startLoc + barLength;
 
                     GET_IFACE2(pBroker, IXBRSectionProperties, pSectProp);
-                    Float64 depthStart = pSectProp->GetDepth(pierID, pgsTypes::Stage2, xbrPointOfInterest(startLoc));
-                    Float64 depthEnd = pSectProp->GetDepth(pierID, pgsTypes::Stage2, xbrPointOfInterest(endLoc));
+                    Float64 depthStart = pSectProp->GetDepth(pierID, pgsTypes::Stage2, xbrPointOfInterest(pierID,startLoc));
+                    Float64 depthEnd = pSectProp->GetDepth(pierID, pgsTypes::Stage2, xbrPointOfInterest(pierID,endLoc));
 
                     // elevation of bar at ends
                     CComPtr<IPoint2d> barStart, barEnd;
