@@ -720,7 +720,7 @@ xbrTypes::LongitudinalRebarDatumType CLongitudinalRebarGrid::GetDatum(ROWCOL row
 void CLongitudinalRebarGrid::GetBarMaterial(RowIndexType row, WBFL::Materials::Rebar::Type* pType, WBFL::Materials::Rebar::Grade* pGrade)
 {
     // Bar Type and grade
-    const auto& BarMaterial = GetCellValue(row, 6);
+    const auto& BarMaterial = GetCellValue((ROWCOL)row, 6);
 
     if (BarMaterial == _T("AASHTO M31 (A615) - Grade 40"))
     {

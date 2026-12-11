@@ -284,13 +284,13 @@ void CScallopedPierLayoutDlg::ValidateScallopGeometry(CDataExchange* pDX)
             const ColumnIndexType column = arcIdx == 0 ? 0 : arcIdx == count ? count - 1
                 : m_Pier.GetColumnScallopDepth(arcIdx - 1) <= m_Pier.GetColumnScallopDepth(arcIdx) ? arcIdx - 1 : arcIdx;
             pDX->PrepareCtrl(IDC_COLUMN_GRID);
-            m_ColumnLayoutGrid.SetCurrentCell(column + 1, 8);
+            m_ColumnLayoutGrid.SetCurrentCell((ROWCOL)(column + 1), 8);
         }
         else
         {
             pDX->PrepareCtrl(arcIdx == 0 ? IDC_RL : arcIdx == count ? IDC_RR : IDC_COLUMN_GRID);
             if (arcIdx > 0 && arcIdx < count)
-                m_ColumnLayoutGrid.SetCurrentCell(arcIdx, 7);
+                m_ColumnLayoutGrid.SetCurrentCell((ROWCOL)arcIdx, 7);
         }
         CString location, message;
         if (arcIdx == 0) location = _T("Left overhang");
@@ -338,7 +338,7 @@ void CScallopedPierLayoutDlg::FillRefColumnComboBox(ColumnIndexType nColumns)
     {
         if (m_RefColumnIdx < nColumns)
         {
-            pcbRefColumn->SetCurSel(m_RefColumnIdx);
+            pcbRefColumn->SetCurSel((int)m_RefColumnIdx);
         }
         else
         {

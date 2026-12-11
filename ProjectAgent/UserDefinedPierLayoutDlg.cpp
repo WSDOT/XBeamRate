@@ -265,7 +265,7 @@ void CUserDefinedPierLayoutDlg::FillRefColumnComboBox(ColumnIndexType nColumns)
     {
         if (m_RefColumnIdx < nColumns)
         {
-            pcbRefColumn->SetCurSel(m_RefColumnIdx);
+            pcbRefColumn->SetCurSel((int)m_RefColumnIdx);
         }
         else
         {
